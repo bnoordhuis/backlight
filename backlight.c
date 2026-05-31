@@ -10,14 +10,18 @@ int main(int argc, char **argv)
 	char	*arg, *filename;
 
 	filename = "/sys/class/backlight/gmux_backlight/brightness";
-	if (argc != 2)
-		errx(1, "specify up/down or brightness level");
 	arg = argv[1];
-	f = fopen(filename, "r+");
+	f = fopen(filename, arg ? "r+" : "r");
 	if (!f)
 		err(1, "open %s", filename);
 	if (1 != fscanf(f, "%d", &brightness))
 		errx(1, "parse error in %s", filename);
+	if (!arg)
+	{
+		printf("%d\n", brightness);
+		fclose(f);
+		exit(0);
+	}
 	if (!strcmp(arg, "up"))
 	{
 		brightness += 50;
